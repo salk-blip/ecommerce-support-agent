@@ -48,3 +48,6 @@ node_modules/
 dist/
 dist-ssr/
 *.tsbuildinfo
+
+# Keep the credential-free configuration template in version control.
+!/.env.example
