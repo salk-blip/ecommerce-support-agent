@@ -1,0 +1,66 @@
+[
+  {
+    "question": "我那快递好像让门卫收走了，可门卫说没收到",
+    "intent": "tracking"
+  },
+  {
+    "question": "付款好几天了，商家还没把东西寄出来",
+    "intent": "tracking"
+  },
+  {
+    "question": "钱退到哪步了，我银行里还没见着",
+    "intent": "progress"
+  },
+  {
+    "question": "我报修的那个申请已经有人看了吗",
+    "intent": "progress"
+  },
+  {
+    "question": "裤子买多大才合身，有没有对照的表",
+    "intent": "knowledge"
+  },
+  {
+    "question": "这瓶护肤的主要原料都有哪些",
+    "intent": "knowledge"
+  },
+  {
+    "question": "报销用的电子凭证一般在哪里找",
+    "intent": "knowledge"
+  },
+  {
+    "question": "退回东西的邮费一般算谁的",
+    "intent": "knowledge"
+  },
+  {
+    "question": "还没打包的那单帮我撤销，我不想买了",
+    "intent": "cancel_order"
+  },
+  {
+    "question": "这单还没出库，麻烦把送货地点换一下",
+    "intent": "change_address"
+  },
+  {
+    "question": "还没寄的衣服能帮我改成XL吗",
+    "intent": "change_spec"
+  },
+  {
+    "question": "我看中的这个型号今天有没有现货",
+    "intent": "catalog"
+  },
+  {
+    "question": "收到的是坏的，给我办一下退回退款",
+    "intent": "apply"
+  },
+  {
+    "question": "让个工作人员来帮我弄吧",
+    "intent": "handoff"
+  },
+  {
+    "question": "帮我算一算明天的彩票号码",
+    "intent": "unknown"
+  },
+  {
+    "question": "一边查一下送到哪里了，一边替我办退货",
+    "intent": "clarify_intent"
+  }
+]

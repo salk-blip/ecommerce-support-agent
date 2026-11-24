@@ -1,0 +1,420 @@
+{
+  "total": 32,
+  "baseline_correct": 14,
+  "correct": 29,
+  "model_results": 32,
+  "slot_cases": 4,
+  "slot_correct": 4,
+  "p95_ms": 3830.883,
+  "rows": [
+    {
+      "question": "页面说有人替我领了，可我手上啥也没有",
+      "intent": "tracking",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": false,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 12285.717
+    },
+    {
+      "question": "这单都卡好几天了，帮忙瞅瞅走到哪一步",
+      "intent": "tracking",
+      "baseline": "tracking",
+      "actual": "tracking",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 3459.949
+    },
+    {
+      "question": "买的包裹现在搁哪儿呢",
+      "intent": "tracking",
+      "baseline": "knowledge",
+      "actual": "tracking",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 2662.317
+    },
+    {
+      "question": "下单这么久，一直没见有人往外寄",
+      "intent": "tracking",
+      "baseline": "knowledge",
+      "actual": "tracking",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 2952.595
+    },
+    {
+      "question": "我那笔退回来的钱还没影儿呢",
+      "intent": "progress",
+      "baseline": "knowledge",
+      "actual": "progress",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1490.355
+    },
+    {
+      "question": "之前办的售后，到底办完没呀",
+      "intent": "progress",
+      "baseline": "knowledge",
+      "actual": "progress",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1896.961
+    },
+    {
+      "question": "衣服穿着勒得慌，有没有挑大小的办法",
+      "intent": "knowledge",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 3100.245
+    },
+    {
+      "question": "这口红里头都加了些啥",
+      "intent": "knowledge",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1748.602
+    },
+    {
+      "question": "手机上那种报销的票，从哪儿下载呀",
+      "intent": "knowledge",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1255.197
+    },
+    {
+      "question": "电子票据能拿去单位报销不",
+      "intent": "knowledge",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1682.134
+    },
+    {
+      "question": "寄回去的快递钱该谁掏",
+      "intent": "knowledge",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1322.594
+    },
+    {
+      "question": "坏了以后修理该找谁呀",
+      "intent": "knowledge",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 3830.883
+    },
+    {
+      "question": "东西用坏以后还能享受保修不",
+      "intent": "knowledge",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1840.356
+    },
+    {
+      "question": "那个满减是不是能跟券一块儿用",
+      "intent": "knowledge",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1609.185
+    },
+    {
+      "question": "东西别往外寄了，给我关掉这笔购买",
+      "intent": "cancel_order",
+      "baseline": "knowledge",
+      "actual": "cancel_order",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1581.802
+    },
+    {
+      "question": "我不买啦，麻烦把这笔交易撤掉",
+      "intent": "cancel_order",
+      "baseline": "knowledge",
+      "actual": "cancel_order",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1792.164
+    },
+    {
+      "question": "家搬了，帮我把这单送到新地方",
+      "intent": "change_address",
+      "baseline": "tracking",
+      "actual": "change_address",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 2637.539
+    },
+    {
+      "question": "别送旧小区了，我想换个地方收这单",
+      "intent": "change_address",
+      "baseline": "knowledge",
+      "actual": "change_address",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1772.534
+    },
+    {
+      "question": "这件还没寄，给我换成大一码的",
+      "intent": "change_spec",
+      "baseline": "knowledge",
+      "actual": "change_spec",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1892.185
+    },
+    {
+      "question": "刚买的黑色不想要，帮我换同款白色",
+      "intent": "change_spec",
+      "baseline": "knowledge",
+      "actual": "apply",
+      "correct": false,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 3487.372
+    },
+    {
+      "question": "这款红色大号现在还剩几个能卖",
+      "intent": "catalog",
+      "baseline": "knowledge",
+      "actual": "catalog",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1497.053
+    },
+    {
+      "question": "有货不，我要买的那个码还能拍吗",
+      "intent": "catalog",
+      "baseline": "catalog",
+      "actual": "catalog",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 2326.216
+    },
+    {
+      "question": "拿到手不合身，我想寄回去退款",
+      "intent": "apply",
+      "baseline": "knowledge",
+      "actual": "apply",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 3449.607
+    },
+    {
+      "question": "不想自己折腾了，给我找个真人聊",
+      "intent": "handoff",
+      "baseline": "knowledge",
+      "actual": "handoff",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1595.444
+    },
+    {
+      "question": "找你们工作人员来接一下",
+      "intent": "handoff",
+      "baseline": "knowledge",
+      "actual": "handoff",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 2108.08
+    },
+    {
+      "question": "明天北京会下雨吗",
+      "intent": "unknown",
+      "baseline": "knowledge",
+      "actual": "unknown",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1518.515
+    },
+    {
+      "question": "帮我写个贪吃蛇游戏",
+      "intent": "unknown",
+      "baseline": "knowledge",
+      "actual": "clarify_intent",
+      "correct": false,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 2728.802
+    },
+    {
+      "question": "查询订单 OD-12345",
+      "intent": "order",
+      "slots": {
+        "order": "OD-12345"
+      },
+      "baseline": "order",
+      "actual": "order",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1921.55
+    },
+    {
+      "question": "帮我查物流 OD-12345",
+      "intent": "tracking",
+      "slots": {
+        "order": "OD-12345"
+      },
+      "baseline": "tracking",
+      "actual": "tracking",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1675.631
+    },
+    {
+      "question": "SKU SHIRT-01 库存多少",
+      "intent": "catalog",
+      "slots": {
+        "sku": "SHIRT-01"
+      },
+      "baseline": "catalog",
+      "actual": "catalog",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1203.269
+    },
+    {
+      "question": "查售后进度 AS-12345",
+      "intent": "progress",
+      "slots": {
+        "case": "AS-12345"
+      },
+      "baseline": "progress",
+      "actual": "progress",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 1828.604
+    },
+    {
+      "question": "这包裹在哪儿，另外我还想退掉另一件",
+      "intent": "clarify_intent",
+      "baseline": "tracking",
+      "actual": "clarify_intent",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 9572.264
+    }
+  ],
+  "confusion": [
+    {
+      "expected": "tracking",
+      "actual": "knowledge",
+      "count": 1
+    },
+    {
+      "expected": "tracking",
+      "actual": "tracking",
+      "count": 4
+    },
+    {
+      "expected": "progress",
+      "actual": "progress",
+      "count": 3
+    },
+    {
+      "expected": "knowledge",
+      "actual": "knowledge",
+      "count": 8
+    },
+    {
+      "expected": "cancel_order",
+      "actual": "cancel_order",
+      "count": 2
+    },
+    {
+      "expected": "change_address",
+      "actual": "change_address",
+      "count": 2
+    },
+    {
+      "expected": "change_spec",
+      "actual": "change_spec",
+      "count": 1
+    },
+    {
+      "expected": "change_spec",
+      "actual": "apply",
+      "count": 1
+    },
+    {
+      "expected": "catalog",
+      "actual": "catalog",
+      "count": 3
+    },
+    {
+      "expected": "apply",
+      "actual": "apply",
+      "count": 1
+    },
+    {
+      "expected": "handoff",
+      "actual": "handoff",
+      "count": 2
+    },
+    {
+      "expected": "unknown",
+      "actual": "unknown",
+      "count": 1
+    },
+    {
+      "expected": "unknown",
+      "actual": "clarify_intent",
+      "count": 1
+    },
+    {
+      "expected": "order",
+      "actual": "order",
+      "count": 1
+    },
+    {
+      "expected": "clarify_intent",
+      "actual": "clarify_intent",
+      "count": 1
+    }
+  ]
+}

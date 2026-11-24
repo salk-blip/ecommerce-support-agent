@@ -1,0 +1,2 @@
+chromadb>=1.5,<2
+fastembed>=0.9,<1

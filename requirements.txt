@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+openai
+python-dotenv>=1.2.1
+SQLAlchemy>=2.0,<3.0
+pydantic>=2
+python-jose[cryptography]
+pwdlib[argon2]
+python-multipart
+httpx
+pytest
+langgraph>=1.2,<2
+PyMySQL[rsa]>=1.1,<2

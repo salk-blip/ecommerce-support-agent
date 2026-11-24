@@ -1,0 +1,10 @@
+{
+  "articles": 634,
+  "version": "3681d1d58bdf17ae",
+  "vector_errors": 0,
+  "http_chroma": true,
+  "bge_embedding": true,
+  "onnx_reranker": true,
+  "interpreter": "3.13.16",
+  "optional_dependencies_installed": true
+}

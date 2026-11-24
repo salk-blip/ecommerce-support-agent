@@ -1,0 +1,74 @@
+services:
+  mysql:
+    image: mysql:8.4
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_bin"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ecommerce_support
+      MYSQL_USER: ecommerce
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    ports:
+      - "127.0.0.1:${MYSQL_HOST_PORT:-13306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql-init.sql:/docker-entrypoint-initdb.d/01-ecommerce.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u ecommerce ecommerce_business -e 'SELECT 1'"]
+      interval: 4s
+      timeout: 4s
+      retries: 20
+  commerce:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: ["python", "-m", "uvicorn", "commerce_service:from_environment", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment:
+      COMMERCE_SERVICE_KEY: ${COMMERCE_SERVICE_KEY:?Set a random COMMERCE_SERVICE_KEY}
+      COMMERCE_RETURN_DAYS: ${COMMERCE_RETURN_DAYS:-15}
+      COMMERCE_DATABASE_URL: ${COMMERCE_DATABASE_URL:-mysql+pymysql://ecommerce:${MYSQL_PASSWORD}@mysql:3306/ecommerce_business}
+      PYTHON_DOTENV_DISABLED: "1"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/ready', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set a random JWT_SECRET_KEY}
+      COMMERCE_SERVICE_KEY: ${COMMERCE_SERVICE_KEY:?Set a random COMMERCE_SERVICE_KEY}
+      COMMERCE_URL: http://commerce:8000
+      APP_DATABASE_URL: ${APP_DATABASE_URL:-mysql+pymysql://ecommerce:${MYSQL_PASSWORD}@mysql:3306/ecommerce_support}
+      APP_ISOLATED: "true"
+      RATE_LIMIT_ENABLED: "true"
+      PYTHON_DOTENV_DISABLED: "1"
+      LLM_PROVIDER: ${LLM_PROVIDER:-qwen}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    depends_on:
+      commerce:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18181:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/ready', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18180:80"
+volumes:
+  mysql_data:

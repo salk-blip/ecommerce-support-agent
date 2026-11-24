@@ -1,0 +1,30 @@
+{
+  "jobs": 40,
+  "completed": 40,
+  "polls": 40,
+  "elapsed_seconds": 0.619,
+  "jobs_per_second": 64.63,
+  "before": {
+    "provider_jobs": [
+      {
+        "status": "queued",
+        "count": 40,
+        "max_attempts": 0,
+        "overdue_seconds": 0.56
+      }
+    ],
+    "order_cancellations": []
+  },
+  "after": {
+    "provider_jobs": [
+      {
+        "status": "done",
+        "count": 40,
+        "max_attempts": 1,
+        "overdue_seconds": 0
+      }
+    ],
+    "order_cancellations": []
+  },
+  "limitation": "本地 SQLite 和零延迟模拟支付，仅测持久队列基本吞吐，不能代表线上服务容量"
+}

@@ -1,0 +1,39 @@
+{
+  "requests": [
+    {
+      "intent": "knowledge",
+      "response_type": "knowledge",
+      "duration_ms": 6539.38
+    },
+    {
+      "intent": "knowledge",
+      "response_type": "knowledge",
+      "duration_ms": 1717.17
+    },
+    {
+      "intent": "tracking",
+      "response_type": "clarification",
+      "duration_ms": 2236.74
+    },
+    {
+      "intent": "unknown",
+      "response_type": "no_knowledge",
+      "duration_ms": 12.69
+    }
+  ],
+  "configured_intent_model": "qwen3.8-flash",
+  "traced_stages": [
+    "business",
+    "chat",
+    "intent_classification",
+    "intent_model",
+    "intent_rules",
+    "knowledge",
+    "llm",
+    "query_rewrite",
+    "retrieval"
+  ],
+  "token_usage_recorded": true,
+  "log_created": true,
+  "admin_queue_api": true
+}

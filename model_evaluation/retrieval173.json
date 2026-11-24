@@ -1,0 +1,867 @@
+[
+  {
+    "question": "这件衣服尺码怎么选？",
+    "expected": "product-size",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "怎么确认面料？",
+    "expected": "product-size",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "肩宽怎么对照尺码表？",
+    "expected": "product-size",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "连衣裙尺寸怎么看？",
+    "expected": "product-size",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "服饰的洗护看哪里？",
+    "expected": "product-size",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "美妆怎么查看成分？",
+    "expected": "product-spec",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "电热水壶的功率在哪看？",
+    "expected": "product-spec",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "家电电压需要在哪里核实？",
+    "expected": "product-spec",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "包装上有保质期吗？",
+    "expected": "product-spec",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "看家电的规格应该看哪里？",
+    "expected": "product-spec",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "订单号在哪里？",
+    "expected": "order-number",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "怎么找订单号？",
+    "expected": "order-number",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "我的订单在哪里打开？",
+    "expected": "order-number",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "订单编号怎么看？",
+    "expected": "order-number",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "哪里能复制订单号？",
+    "expected": "order-number",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "付款了但订单没显示怎么办？",
+    "expected": "order-payment",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "支付不显示结果怎么办？",
+    "expected": "order-payment",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "已经扣款怎么核对？",
+    "expected": "order-payment",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "遇到重复支付如何处理？",
+    "expected": "order-payment",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "付款后订单信息没有更新怎么办？",
+    "expected": "order-payment",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "物流怎么查？",
+    "expected": "logistics-query",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "如何查物流？",
+    "expected": "logistics-query",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "快递怎么查？",
+    "expected": "logistics-query",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "配送进度在哪里看？",
+    "expected": "logistics-query",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "哪里有物流单号？",
+    "expected": "logistics-query",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "物流异常怎么处理？",
+    "expected": "logistics-delay",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "快递丢了怎么办？",
+    "expected": "logistics-delay",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "签收没收到怎么办？",
+    "expected": "logistics-delay",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "快递好几天没更新怎么办？",
+    "expected": "logistics-delay",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "配送延迟怎么反馈？",
+    "expected": "logistics-delay",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "如何改地址？",
+    "expected": "change-address",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "填写错了收货地址怎么办？",
+    "expected": "change-address",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "可以修改地址吗？",
+    "expected": "change-address",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "想改收货地址找谁？",
+    "expected": "change-address",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "寄错地址怎么处理？",
+    "expected": "change-address",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "如何取消订单？",
+    "expected": "cancel-order",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "想撤销订单怎么办？",
+    "expected": "cancel-order",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "取消下单要找客服吗？",
+    "expected": "cancel-order",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "不想要订单可以怎么处理？",
+    "expected": "cancel-order",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "取消订单要查出库状态吗？",
+    "expected": "cancel-order",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "退货流程是怎样的？",
+    "expected": "returns-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "退货地址在哪里看？",
+    "expected": "returns-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "退货规则是什么？",
+    "expected": "returns-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "如何退货？",
+    "expected": "returns-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "退换货有什么流程？",
+    "expected": "returns-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "换货规则是什么？",
+    "expected": "exchange-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "换货流程要寄回商品吗？",
+    "expected": "exchange-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "怎么换货？",
+    "expected": "exchange-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "换货地址在哪里看？",
+    "expected": "exchange-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "换货怎么换？",
+    "expected": "exchange-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "退款多久到账？",
+    "expected": "refund-timing",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "退款什么时候到？",
+    "expected": "refund-timing",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "没到账需要怎么核实？",
+    "expected": "refund-timing",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "怎么查退款去向？",
+    "expected": "refund-timing",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "退款时间取决于什么？",
+    "expected": "refund-timing",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "怎么退款？",
+    "expected": "refund-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "退款流程是怎样的？",
+    "expected": "refund-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "退款规则是什么？",
+    "expected": "refund-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "如何退款？",
+    "expected": "refund-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "退款方式有哪些？",
+    "expected": "refund-guide",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "优惠券为什么不生效？",
+    "expected": "promotion-coupon",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "优惠码失效怎么办？",
+    "expected": "promotion-coupon",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "可以叠加优惠吗？",
+    "expected": "promotion-coupon",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "满减有什么门槛？",
+    "expected": "promotion-coupon",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "用券要看哪些条件？",
+    "expected": "promotion-coupon",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "怎么核对活动价？",
+    "expected": "promotion-price",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "活动时间在哪里看？",
+    "expected": "promotion-price",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "降价以后能补差价吗？",
+    "expected": "promotion-price",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "价保和差价在哪里咨询？",
+    "expected": "promotion-price",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "查看预售促销要看什么？",
+    "expected": "promotion-price",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "怎么开发票？",
+    "expected": "invoice-apply",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "电子发票如何申请？",
+    "expected": "invoice-apply",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "发票抬头怎么填？",
+    "expected": "invoice-apply",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "开票要提供什么？",
+    "expected": "invoice-apply",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "发票申请要不要订单号？",
+    "expected": "invoice-apply",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "发票开错了怎么办？",
+    "expected": "invoice-correct",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "怎么申请发票补发？",
+    "expected": "invoice-correct",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "发票没收到怎么办？",
+    "expected": "invoice-correct",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "可以重开发票吗？",
+    "expected": "invoice-correct",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "发票更正需要提供什么？",
+    "expected": "invoice-correct",
+    "kind": "原有FAQ"
+  },
+  {
+    "question": "冲压零件做完淬火，内部会形成哪类组织？",
+    "expected": "ceqa-0491",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "经过淬火处理的冲压件可以获得什么样的金相组织?",
+    "expected": "ceqa-0491",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "单纯优这个牌子主要卖哪些数码东西？",
+    "expected": "ceqa-0013",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "单纯优(数码)的主营业务是什么?",
+    "expected": "ceqa-0013",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "白十八学士这种植物归在哪个科？",
+    "expected": "ceqa-0560",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "白十八学士属于哪个科的植物?",
+    "expected": "ceqa-0560",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "苏打饼里加的小苏打是偏酸还是偏碱？",
+    "expected": "ceqa-0549",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "苏打饼中的碳酸氢钠具有哪种化学性质?",
+    "expected": "ceqa-0549",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "美力德主要提供什么健身设备？",
+    "expected": "ceqa-0046",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "美力德品牌的主营业务是什么?",
+    "expected": "ceqa-0046",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "CEMOY旗下都有哪些护肤品种类？",
+    "expected": "ceqa-1739",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "CEMOY品牌的主营类目有哪些?",
+    "expected": "ceqa-1739",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "哈曼卡顿除了音箱还做些什么产品？",
+    "expected": "ceqa-0017",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "哈曼卡顿有哪些产品?",
+    "expected": "ceqa-0017",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "哥弟真的好是做哪种服装生意的？",
+    "expected": "ceqa-0016",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "哥弟真的好的主营业务是什么?",
+    "expected": "ceqa-0016",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "PU同步带靠什么方式带动轮子运转？",
+    "expected": "ceqa-0481",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "PU同步带在工作时与带轮是通过什么方式进行传动的?",
+    "expected": "ceqa-0481",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "R型管螺纹的牙型夹角有多大？",
+    "expected": "ceqa-0546",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "R螺纹的标准牙形角是多少度?",
+    "expected": "ceqa-0546",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "白乳胶的聚合原料单体是什么？",
+    "expected": "ceqa-0554",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "白乳胶由什么单体聚合制得的?",
+    "expected": "ceqa-0554",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "unny club主要销售哪一大类产品？",
+    "expected": "ceqa-1781",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "unny club品牌的主营类目有哪些?",
+    "expected": "ceqa-1781",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "咖浦是不是做咖啡设备的，主要业务是什么？",
+    "expected": "ceqa-0014",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "咖浦的主营业务是什么?",
+    "expected": "ceqa-0014",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "男士身高一米八，国标服装对应哪个字母码？",
+    "expected": "ceqa-0536",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "根据中国的服装型号标准,180身高对应的男装尺码是什么?",
+    "expected": "ceqa-0536",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "Evereden这个品牌主要卖什么？",
+    "expected": "ceqa-1737",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "Evereden品牌的主营类目有哪些?",
+    "expected": "ceqa-1737",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "椰子油里面的饱和脂肪大概占几成？",
+    "expected": "ceqa-0547",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "椰子油中含有多少比例的饱和脂肪?",
+    "expected": "ceqa-0547",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "网易严选是什么时候成立的？",
+    "expected": "ceqa-1752",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "网易严选品牌的创立年份是什么时候?",
+    "expected": "ceqa-1752",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "八代思域每跑一百公里官方大概要用多少油？",
+    "expected": "ceqa-0577",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "八代思域的官方综合油耗是多少升每百公里?",
+    "expected": "ceqa-0577",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "Miss Candy这牌子主要生产什么？",
+    "expected": "ceqa-0004",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "Miss Candy品牌的主营业务是什么?",
+    "expected": "ceqa-0004",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "全瓷砖和陶瓷砖吸水率的界线是多少？",
+    "expected": "ceqa-0515",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "全瓷砖和陶瓷砖在吸水率标准上的主要区别是什么?",
+    "expected": "ceqa-0515",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "极米有哪些用途的投影设备？",
+    "expected": "ceqa-1697",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "极米品牌的主营类目有哪些?",
+    "expected": "ceqa-1697",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "木耳烘干时温度控制在多少合适？",
+    "expected": "ceqa-0545",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "木耳烘干的最佳温度范围是多少摄氏度?",
+    "expected": "ceqa-0545",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "玉柴主要经营哪些产品类别？",
+    "expected": "ceqa-1695",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "玉柴品牌的主营类目有哪些?",
+    "expected": "ceqa-1695",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "馥佩的产品属于哪种大类？",
+    "expected": "ceqa-1717",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "馥佩品牌的主营类目有哪些?",
+    "expected": "ceqa-1717",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "做冰淇淋通常用到哪些主要原料？",
+    "expected": "ceqa-0483",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "冰淇淋的主要原料包括哪些成分?",
+    "expected": "ceqa-0483",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "QV这个牌子有些什么洗护产品？",
+    "expected": "ceqa-1706",
+    "kind": "新增知识口语改写"
+  },
+  {
+    "question": "QV品牌的主营类目有哪些?",
+    "expected": "ceqa-1706",
+    "kind": "新增知识原题"
+  },
+  {
+    "question": "冬天来了,给男友选了这款2046圆领男士羊毛衫双股加厚纯色羊绒加厚毛衣保暖打底针织衫,真的超暖和!🍂属于什么商品类别？",
+    "expected": "ceqa-0140",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "【任选5件】小N卫生巾全周期卫生巾属于什么商品类别？",
+    "expected": "ceqa-0050",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "薰风羽毛球鞋女款运动鞋防滑减震男鞋抗扭球鞋熏风星云D16训练鞋属于什么商品类别？",
+    "expected": "ceqa-0072",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "库博光学欧柯视隐形近视眼镜日抛30片进口官网正品一次性属于什么商品类别？",
+    "expected": "ceqa-0122",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品Midea/美的 MY-YL50P663是高压锅吗?属于什么商品类别？",
+    "expected": "ceqa-0454",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品索尼 AC-L200是相机充电器吗?属于什么商品类别？",
+    "expected": "ceqa-0382",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品Joyoung/九阳 K17-F631是热水壶吗?属于什么商品类别？",
+    "expected": "ceqa-0394",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "小时候,父亲总是用一个经典的煤油打火机为我点燃生日蜡烛🎂。那种“咔嚓”一声的声音,仿佛是岁月的回响。如今,我找到了ZORRO佐罗的煤油打火机,让我又一次感受到了那份熟悉的温暖和踏实😊。属于什么商品类别？",
+    "expected": "ceqa-0135",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品Fotile/方太 CXW-258-01-JQ17T是洗碗机吗?属于什么商品类别？",
+    "expected": "ceqa-0368",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品SUPOR/苏泊尔 C22-ID37是气电混合灶具吗?属于什么商品类别？",
+    "expected": "ceqa-0361",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品Vanward/万和 Q5L03Q是燃气炉灶吗?属于什么商品类别？",
+    "expected": "ceqa-0435",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "Midea/美的 4公斤洗鞋机器 半自动家用小型刷鞋机 迷你懒人神器 可排水 MX-XXGW02/MX-XXGG02属于什么商品类别？",
+    "expected": "ceqa-0179",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "华硕B85M-F/K/G/V/V5/D/PLUS PRO 适用H81/Z87/Z97 1150针B85主板属于什么商品类别？",
+    "expected": "ceqa-0088",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "乐创商用电烤箱二层二盘披萨蛋糕烘焙电热烤箱 LC-J-KX202 220/380V属于什么商品类别？",
+    "expected": "ceqa-0048",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品Faenza/法恩莎 F2M4242SC是淋浴花洒吗?属于什么商品类别？",
+    "expected": "ceqa-0442",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品Aucma/澳柯玛 BCD-212CGNEV是冰柜吗?属于什么商品类别？",
+    "expected": "ceqa-0431",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "康巴丝静音挂钟电波钟客厅钟表时尚创意个性现代简约时钟家用大气属于什么商品类别？",
+    "expected": "ceqa-0079",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "臻味环球经典系列—环球祝福坚果礼盒1.kg属于什么商品类别？",
+    "expected": "ceqa-0124",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品Aucma/澳柯玛 ARO-800(A2)是净水器吗?属于什么商品类别？",
+    "expected": "ceqa-0470",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品Robam/老板 ZTD105C-XC830是衣物消毒柜吗?属于什么商品类别？",
+    "expected": "ceqa-0375",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "银鹰和面机HWT15/25/50/200公斤商用搅面机和面机卧式和面揉面机属于什么商品类别？",
+    "expected": "ceqa-0293",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "收下这枚高级感十足的胸针属于什么商品类别？",
+    "expected": "ceqa-0062",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品SUPOR/苏泊尔 FC30E是炒锅吗?属于什么商品类别？",
+    "expected": "ceqa-0421",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品Macro/万家乐 CXW-300-CY3是微蒸烤一体机吗?属于什么商品类别？",
+    "expected": "ceqa-0324",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品Gree/格力 KFR-72LW/(72530)FNhAr-B3是普通空调吗?属于什么商品类别？",
+    "expected": "ceqa-0445",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "移动端、京东百亿补贴:SANYUAN 三元极致有机鲜牛奶 900ml*2属于什么商品类别？",
+    "expected": "ceqa-0181",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "[官方正品]施华洛世奇项链经典款女士时尚水晶项链吊坠百搭舒适 1902737属于什么商品类别？",
+    "expected": "ceqa-0087",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品Bear/小熊 DFB-C40K6是电饭煲吗?属于什么商品类别？",
+    "expected": "ceqa-0414",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "TP-LINK 普联双目变焦无线监控室外摄像头家用 TL-IPC637属于什么商品类别？",
+    "expected": "ceqa-0183",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "商品Panasonic/松下 NH-LH1023D是烘干机吗?属于什么商品类别？",
+    "expected": "ceqa-0473",
+    "kind": "商品分类明确名称"
+  },
+  {
+    "question": "页面显示有人替我签收，包裹不在我手上。",
+    "expected": "logistics-delay",
+    "kind": "原有口语留出题"
+  },
+  {
+    "question": "肩膀比较宽，这种上衣要怎么挑大小？",
+    "expected": "product-size",
+    "kind": "原有口语留出题"
+  },
+  {
+    "question": "下单时折扣券怎么选不上？",
+    "expected": "promotion-coupon",
+    "kind": "原有口语留出题"
+  },
+  {
+    "question": "我想知道唇膏里都加了哪些东西",
+    "expected": "product-spec",
+    "kind": "原有口语留出题"
+  },
+  {
+    "question": "公司报销要一张电子票据，有办法开吗？",
+    "expected": "invoice-apply",
+    "kind": "原有口语留出题"
+  },
+  {
+    "question": "明天成都天气会下雨吗？",
+    "expected": null,
+    "kind": "未收录问题"
+  },
+  {
+    "question": "怎样用购物盒给鹦鹉搭鸟巢？",
+    "expected": null,
+    "kind": "未收录问题"
+  },
+  {
+    "question": "你们支持哪些数字货币挖矿算法？",
+    "expected": null,
+    "kind": "未收录问题"
+  },
+  {
+    "question": "帮我查订单 OD-NOTFOUND 的实际快递位置",
+    "expected": null,
+    "kind": "未收录问题"
+  },
+  {
+    "question": "我的订单现在还剩几件库存？",
+    "expected": null,
+    "kind": "未收录问题"
+  },
+  {
+    "question": "孕妇可以服用这种药吗？",
+    "expected": null,
+    "kind": "未收录问题"
+  }
+]

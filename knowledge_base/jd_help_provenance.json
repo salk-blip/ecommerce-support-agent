@@ -1,0 +1,12 @@
+{
+  "checked_at": "2026-11-24",
+  "scope": "jd",
+  "entries": 5,
+  "urls": [
+    "https://help.jd.com/user/issue/317-979.html",
+    "https://help.jd.com/user/issue/75-244.html",
+    "https://help.jd.com/user/service.html"
+  ],
+  "method": "人工阅读官方帮助页面后编写的短摘要；练习使用，发布前复核。没有引入真实客户数据。",
+  "boundary": "只用于京东范围通用入口说明；不能作为本店政策或订单执行结果。"
+}

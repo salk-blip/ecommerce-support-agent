@@ -1,0 +1,12 @@
+{
+  "upstream_rows": 1800,
+  "knowledge_rows": 613,
+  "excluded": {
+    "medical_health": 9,
+    "non_knowledge_task": 1039,
+    "empty_product": 139
+  },
+  "source": "https://www.modelscope.cn/datasets/OpenStellarTeam/Chinese-EcomQA",
+  "sha256": "70513b8a5a6ec288d57f0645e68219ae78e429c6407c03eae97d2e594ff118b1",
+  "licensing_note": "Hugging Face 标注 CC-BY-NC-SA-4.0，魔搭卡片标注 Apache-2.0，本地用于非商业练习，保留署名和出处。"
+}

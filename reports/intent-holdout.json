@@ -1,0 +1,228 @@
+{
+  "total": 16,
+  "baseline_correct": 4,
+  "correct": 13,
+  "model_results": 13,
+  "slot_cases": 0,
+  "slot_correct": 0,
+  "p95_ms": 12858.126,
+  "rows": [
+    {
+      "question": "我那快递好像让门卫收走了，可门卫说没收到",
+      "intent": "tracking",
+      "baseline": "knowledge",
+      "actual": "tracking",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 4275.429
+    },
+    {
+      "question": "付款好几天了，商家还没把东西寄出来",
+      "intent": "tracking",
+      "baseline": "knowledge",
+      "actual": "tracking",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 9933.409
+    },
+    {
+      "question": "钱退到哪步了，我银行里还没见着",
+      "intent": "progress",
+      "baseline": "knowledge",
+      "actual": "progress",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 6851.452
+    },
+    {
+      "question": "我报修的那个申请已经有人看了吗",
+      "intent": "progress",
+      "baseline": "knowledge",
+      "actual": "progress",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 12858.126
+    },
+    {
+      "question": "裤子买多大才合身，有没有对照的表",
+      "intent": "knowledge",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 3484.723
+    },
+    {
+      "question": "这瓶护肤的主要原料都有哪些",
+      "intent": "knowledge",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 8353.462
+    },
+    {
+      "question": "报销用的电子凭证一般在哪里找",
+      "intent": "knowledge",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 4590.213
+    },
+    {
+      "question": "退回东西的邮费一般算谁的",
+      "intent": "knowledge",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 4710.136
+    },
+    {
+      "question": "还没打包的那单帮我撤销，我不想买了",
+      "intent": "cancel_order",
+      "baseline": "knowledge",
+      "actual": "cancel_order",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 4744.044
+    },
+    {
+      "question": "这单还没出库，麻烦把送货地点换一下",
+      "intent": "change_address",
+      "baseline": "apply",
+      "actual": "apply",
+      "correct": false,
+      "model_result": false,
+      "slots_correct": true,
+      "duration_ms": 0.044
+    },
+    {
+      "question": "还没寄的衣服能帮我改成XL吗",
+      "intent": "change_spec",
+      "baseline": "knowledge",
+      "actual": "change_spec",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 5327.387
+    },
+    {
+      "question": "我看中的这个型号今天有没有现货",
+      "intent": "catalog",
+      "baseline": "knowledge",
+      "actual": "catalog",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 5798.941
+    },
+    {
+      "question": "收到的是坏的，给我办一下退回退款",
+      "intent": "apply",
+      "baseline": "eligibility",
+      "actual": "apply",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 7386.776
+    },
+    {
+      "question": "让个工作人员来帮我弄吧",
+      "intent": "handoff",
+      "baseline": "knowledge",
+      "actual": "handoff",
+      "correct": true,
+      "model_result": true,
+      "slots_correct": true,
+      "duration_ms": 3955.81
+    },
+    {
+      "question": "帮我算一算明天的彩票号码",
+      "intent": "unknown",
+      "baseline": "knowledge",
+      "actual": "knowledge",
+      "correct": false,
+      "model_result": false,
+      "slots_correct": true,
+      "duration_ms": 8532.159
+    },
+    {
+      "question": "一边查一下送到哪里了，一边替我办退货",
+      "intent": "clarify_intent",
+      "baseline": "eligibility",
+      "actual": "eligibility",
+      "correct": false,
+      "model_result": false,
+      "slots_correct": true,
+      "duration_ms": 30004.013
+    }
+  ],
+  "confusion": [
+    {
+      "expected": "tracking",
+      "actual": "tracking",
+      "count": 2
+    },
+    {
+      "expected": "progress",
+      "actual": "progress",
+      "count": 2
+    },
+    {
+      "expected": "knowledge",
+      "actual": "knowledge",
+      "count": 4
+    },
+    {
+      "expected": "cancel_order",
+      "actual": "cancel_order",
+      "count": 1
+    },
+    {
+      "expected": "change_address",
+      "actual": "apply",
+      "count": 1
+    },
+    {
+      "expected": "change_spec",
+      "actual": "change_spec",
+      "count": 1
+    },
+    {
+      "expected": "catalog",
+      "actual": "catalog",
+      "count": 1
+    },
+    {
+      "expected": "apply",
+      "actual": "apply",
+      "count": 1
+    },
+    {
+      "expected": "handoff",
+      "actual": "handoff",
+      "count": 1
+    },
+    {
+      "expected": "unknown",
+      "actual": "knowledge",
+      "count": 1
+    },
+    {
+      "expected": "clarify_intent",
+      "actual": "eligibility",
+      "count": 1
+    }
+  ]
+}
