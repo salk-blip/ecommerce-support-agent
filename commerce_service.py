@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from commerce.models import (
-    Actor, Audit, Case, CaseDraft, CaseID, CaseKind, CaseUpdate, Code, Eligibility,
+    Actor, AttachmentSelection, Audit, Case, CaseDraft, CaseID, CaseKind, CaseUpdate, Code, Eligibility,
     OperationID, Order, OrderDraft, OrderID, Product, ProductDraft, TrackingDraft,
 )
 from commerce.repository import BusinessError, Repository
@@ -159,6 +159,10 @@ def create_app(repo: Repository, service_key: str, *, provider_url=None, provide
     @app.get(prefix + "/cases/{case_id}", response_model=Case)
     def case(case_id: CaseID, user: Actor = Depends(actor)):
         return repo.case(case_id, user)
+
+    @app.post(prefix + "/cases/{case_id}/attachments", response_model=Case)
+    def attach_case(case_id: CaseID, draft: AttachmentSelection, user: Actor = Depends(actor)):
+        return repo.attach_case(case_id, user, draft.attachment_ids)
 
     @app.post(prefix + "/cases", response_model=Case, status_code=201)
     def create_case(draft: CaseDraft, idempotency_key: Annotated[OperationID, Header()],

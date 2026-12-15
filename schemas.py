@@ -1,4 +1,5 @@
 """为现有响应建立类型契约，保持既有 JSON 形状。"""
+from datetime import datetime
 from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -72,12 +73,29 @@ class AuditPage(ResponseModel):
     next_before_id: int | None = None
 
 
+FeedbackRating = Literal["up", "down"]
+FeedbackReason = Literal["答非所问", "政策过时", "查单不准", "语气生硬", "其他"]
+FeedbackStatus = Literal["open", "resolved", "ignored"]
+
+
+class MessageFeedback(ResponseModel):
+    rating: FeedbackRating
+    reason_tag: FeedbackReason | None = None
+    comment: str | None = None
+
+
+class FeedbackReceipt(MessageFeedback):
+    message_id: int
+    updated_at: datetime
+
+
 class ChatMessageResponse(ResponseModel):
     id: int
     role: str
     content: str
     created_at: str | None
     references: list["KnowledgeReference"] | None = None
+    feedback: MessageFeedback | None = None
 
 
 class HistoryResponse(ResponseModel):

@@ -19,9 +19,10 @@ from mysql_storage import engine_for
 
 TABLES = {
     "support": ("users", "tickets", "audit_logs", "chat_messages", "chat_message_evidence",
-                "conversation_states", "support_confirmations", "agent_workflows"),
+                "chat_message_meta", "chat_message_feedback", "chat_sessions", "conversation_states",
+                "support_confirmations", "agent_workflows", "support_attachments"),
     "commerce": ("products", "orders", "order_items", "order_operations", "tracking_events", "cases",
-                 "operations", "business_audit", "simulated_payments", "replacement_stock", "automated_cases",
+                 "case_attachments", "operations", "business_audit", "simulated_payments", "replacement_stock", "automated_cases",
                  "fulfillment_holds", "provider_jobs", "provider_inbox",
                  "sku_details", "sku_inventory", "stock_reservations", "inventory_events",
                  "order_details", "order_changes", "order_cancellations", "cancellation_inbox"),
@@ -34,7 +35,6 @@ def initialize(scope, url):
         import auth
         import database
         import ticket
-        from commerce import confirmations  # Registers the ORM table.
 
         ticket.init_db()
         auth.init_auth_db()

@@ -8,7 +8,7 @@ from typing import NotRequired, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, PrivateAttr
 from sqlalchemy import select
 
 from chat_store import save_chat_turn
@@ -22,11 +22,11 @@ from state_manager import get_conversation_state
 from . import confirmations
 from .catalog import BUSINESS_TZ, SearchScope
 from .interpretation import interpret
-from .retrieval_routing import ORDER_REFERENCE, business_read_intent
+from .retrieval_routing import ORDER_REFERENCE
 from .planning import ORDER_NUMBER, RESET, Turn, plan, needs_classification
 from .models import Actor, CaseDraft, KIND_LABELS, STATUS_LABELS, OrderChange
 from .telemetry import traced
-from .query_rewriting import rewrite
+from .synthesis import synthesize_answer
 
 
 STAGE_TEXT = {
@@ -55,6 +55,7 @@ class Answer(BaseModel):
     history_saved: bool = True
     evidence_id: str | None = None
     order_action: dict | None = None
+    _synthesis_private: tuple[str, ...] = PrivateAttr(default=())
 
 
 def clarify(turn, key, message, options=()):
@@ -90,9 +91,17 @@ def brief(case):
     return "\n".join(parts)
 
 
+def private_case_facts(case):
+    return (case.public_note, case.exception_reason,
+            f"换货运单号：{case.reference}" if case.reference else None,
+            f"退货运单号：{case.return_tracking}" if case.return_tracking else None)
+
+
 def run_action(turn, question, actor, session_id, db, client, conflict, *, handoff_context=None):
-    def answer(text, *, status="business", evidence=None):
-        return Answer(answer=text, intent=turn.intent, response_type=status, evidence_id=evidence)
+    def answer(text, *, status="business", evidence=None, private=()):
+        result = Answer(answer=text, intent=turn.intent, response_type=status, evidence_id=evidence)
+        result._synthesis_private = tuple(value for value in private if value)
+        return result
 
     if conflict:
         return clarify(turn, "order", "检测到多个编号，请只发送要查询的一个订单号或售后单号。")
@@ -132,17 +141,19 @@ def run_action(turn, question, actor, session_id, db, client, conflict, *, hando
                     and (order_skus is None or p.sku in order_skus)]
         lines = [f"{p.sku} · {p.name} · {p.color} {p.size} · {money(p.price_cents)} · "
                  + (f"可售 {p.available}" if p.stock_initialized else "库存待核实") for p in selected[:20]]
-        return answer("\n".join(lines) or "没有找到相应的在售规格，可转人工核实。")
+        return answer("\n".join(lines) or "没有找到相应的在售规格，可转人工核实。",
+                      private=(field for product in selected[:20] for field in (product.name, product.color, product.size)))
 
     order_id, case_id = turn.value("order"), turn.value("case")
     if turn.intent == "progress":
         if case_id:
             case = client.case(actor, case_id)
-            return answer(brief(case), evidence=case.id)
+            return answer(brief(case), evidence=case.id, private=private_case_facts(case))
         cases = client.cases(actor, order_id)
         if not cases:
             return answer("当前没有可查询的售后单。你可以查询申请资格，或转人工。")
-        return answer("\n\n".join(brief(case) for case in cases[:5]), evidence=cases[0].id)
+        return answer("\n\n".join(brief(case) for case in cases[:5]), evidence=cases[0].id,
+                      private=(value for case in cases[:5] for value in private_case_facts(case)))
     if not order_id:
         return clarify(turn, "order", "请发送订单号（OD- 开头）。可以在「我的订单」里复制。")
     order = client.order(actor, order_id)
@@ -166,7 +177,7 @@ def run_action(turn, question, actor, session_id, db, client, conflict, *, hando
         items = "、".join(f"{item.name} ×{item.quantity}" for item in order.items)
         cancel = f"\n取消进度：{order.cancellation_status}" if order.cancellation_status else ""
         return answer(f"订单 {order.id} · {STATUS_LABELS[order.status]}\n{items}\n金额 {money(order.total_cents)}。{cancel}",
-                      evidence=order.id)
+                      evidence=order.id, private=(item.name for item in order.items))
     if turn.intent == "tracking":
         if order.fulfillment_stage in {"held", "closed"} or order.status in {"cancelled", "completed"}:
             return answer(f"订单 {order.id} · {'暂停履约，退款结果确认中' if order.fulfillment_stage == 'held' else STATUS_LABELS[order.status]}",
@@ -179,7 +190,8 @@ def run_action(turn, question, actor, session_id, db, client, conflict, *, hando
         tracking = order.tracking[-1]
         note = f"\n{tracking.note}" if tracking.note else ""
         return answer(f"订单 {order.id} · {STATUS_LABELS[tracking.status]}\n"
-                      f"{tracking.carrier} · 运单号 {tracking.tracking_number}{note}", evidence=order.id)
+                      f"{tracking.carrier} · 运单号 {tracking.tracking_number}{note}", evidence=order.id,
+                      private=(tracking.note, tracking.carrier, f"运单号 {tracking.tracking_number}"))
 
     sku = turn.value("sku")
     if not sku and len(order.items) == 1:
@@ -291,9 +303,7 @@ def knowledge_node(state: DialogueState, runtime: Runtime[DialogueContext]):
                if purchased_at.tzinfo else purchased_at.date())
         scope = SearchScope(order.merchant, order.channel, sku, day)
         question = ORDER_NUMBER.sub("", question)
-    if ctx.previous_article and not business_read_intent(question):
-        question = rewrite(question, ctx.previous_article, ctx.knowledge, scope)
-    match = ctx.knowledge.match(question, model=ctx.use_model, scope=scope)
+    match = ctx.knowledge.match(question, model=ctx.use_model, scope=scope, previous_id=ctx.previous_article)
     if match:
         article, reference = match
         return {"response": Answer(answer=article.answer, intent="knowledge", response_type="knowledge",
@@ -379,13 +389,19 @@ def respond(client, knowledge, actor: Actor, session_id, question, *, track_cont
             client, knowledge, actor, session_id, db, context_saved, track_context, use_model, previous_article,
         ))
         turn, response = result["turn"], result["response"]
+        stream = current_stream.get()
+        if use_model and not turn.high_confidence and response.response_type in {"knowledge", "business"}:
+            db.close()
+            answer = synthesize_answer(getattr(knowledge, "provider", None), intent=response.intent,
+                                       grounded_facts=response.answer, private_facts=response._synthesis_private,
+                                       stream=stream is not None)
+            if answer is not None:
+                response.answer = answer
         if turn.new_topic and response.confirmation is None:
             confirmations.supersede(db, actor.username, session_id)
         check_stream()
         save_chat_turn(db, actor.username, session_id, question, response.answer, saved, turn,
-                       references=response.references)
-        stream = current_stream.get()
+                       response_type=response.response_type, references=response.references)
         if stream and response.response_type not in ("clarification", "confirmation"):
-            for pos in range(0, len(response.answer), 14):
-                stream.delta(response.answer[pos:pos + 14])
+            stream.delta(response.answer)
         return response

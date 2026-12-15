@@ -16,7 +16,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 from sqlalchemy.engine import Engine
 from sqlalchemy.dialects.mysql import DATETIME
-from database_config import BASE_DIR, SETTINGS, get_database_settings, guard_database_connection
+from database_config import SETTINGS, get_database_settings, guard_database_connection
 from mysql_storage import engine_for, is_mysql
 
 UTC_TIMESTAMP = DateTime(timezone=True).with_variant(DATETIME(fsp=6), "mysql")
@@ -149,6 +149,59 @@ class ChatMessageEvidence(Base):
 
     message_id = Column(Integer, ForeignKey("chat_messages.id"), primary_key=True)
     references_json = Column(Text, nullable=False)
+
+
+class ChatMessageMeta(Base):
+    __tablename__ = "chat_message_meta"
+    message_id = Column(Integer, ForeignKey("chat_messages.id", ondelete="CASCADE"), primary_key=True)
+    trace_id = Column(String(64), nullable=True)
+    intent = Column(String(64), nullable=True)
+    response_type = Column(String(32), nullable=True)
+
+
+class ChatMessageFeedback(Base):
+    __tablename__ = "chat_message_feedback"
+    __table_args__ = (
+        Index("ix_feedback_rating_status", "rating", "review_status", "updated_at"),
+        {"sqlite_autoincrement": True},
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    message_id = Column(Integer, ForeignKey("chat_messages.id", ondelete="CASCADE"), nullable=False, unique=True)
+    username = Column(String(255), nullable=False)
+    session_id = Column(String(100), nullable=False)
+    rating = Column(String(10), nullable=False)
+    reason_tag = Column(String(40), nullable=True)
+    comment = Column(String(300), nullable=True)
+    review_status = Column(String(20), nullable=False, default="open")
+    reviewer_note = Column(String(300), nullable=True)
+    created_at = Column(UTC_TIMESTAMP, nullable=False, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(UTC_TIMESTAMP, nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
+class SupportAttachment(Base):
+    __tablename__ = "support_attachments"
+    id = Column(String(32), primary_key=True)
+    owner = Column(String(50), nullable=False)
+    mime_type = Column(String(40), nullable=False)
+    size_bytes = Column(Integer, nullable=False)
+    storage_path = Column(String(255), nullable=False)
+    sha256 = Column(String(64), nullable=False)
+    case_id = Column(String(32), nullable=True, index=True)
+    vision_summary = Column(Text, nullable=True)
+    created_at = Column(UTC_TIMESTAMP, nullable=False)
+
+
+class ChatSession(Base):
+    __tablename__ = "chat_sessions"
+    __table_args__ = (Index("ix_chat_sessions_user_updated", "username", "updated_at"),)
+
+    username = Column(String(255), primary_key=True)
+    session_id = Column(String(100), primary_key=True)
+    title = Column(String(120), nullable=False)
+    preview = Column(String(200), nullable=False)
+    created_at = Column(UTC_TIMESTAMP, nullable=False)
+    updated_at = Column(UTC_TIMESTAMP, nullable=False)
 
 
 class ConversationState(Base):

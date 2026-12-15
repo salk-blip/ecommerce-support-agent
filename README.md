@@ -74,6 +74,13 @@ docker compose exec backend python -c "import auth, getpass; auth.create_admin_u
 
 ## Chroma 知识库
 
+在 Compose 中使用向量检索时，先运行 `docker compose --profile vector up -d --wait chroma`，
+从宿主机使用下文的 `scripts/index_knowledge.py` 发布索引。随后为容器设置 `INSTALL_VECTOR=1`、
+`COMMERCE_CHROMA_URL=http://chroma:8000` 和
+`COMMERCE_KNOWLEDGE_MANIFEST=/app/data-vector/index/current.json`，运行
+`docker compose --profile vector up -d --build`。`data-vector/models` 只读挂载，`data-vector/index`
+可写，用于保存已发布版本和当前版本指针。
+
 默认使用 SQLite FTS5 的倒排索引和 BM25，检索标题、关键词和正文。启用 BGE + Chroma 后，两路在相同业务范围内独立召回，通过 RRF 按名次融合。配置在线模型后，仅在候选依据较弱或两路首选不一致时，对前三条候选做精排。订单查询和售后操作无需向量服务。
 
 导入条目可填写 `merchant`、`channel`、`sku`、`effective_from`、`effective_until` 和 `policy_version`。日期使用 `YYYY-MM-DD`，上下限当天均有效。检索上下文缺少业务字段时，只匹配在该字段上未限定的条目。带订单的政策问答经业务服务核验归属，使用订单下单日（北京时间）和已核验的 SKU。当前本地订单没有商家和渠道，只有可信订单服务提供这些字段后才会命中相应的专属条款。普通 FAQ 使用当前日期。
@@ -99,6 +106,14 @@ docker compose exec backend python -c "import auth, getpass; auth.create_admin_u
 
 ## 本次对话与检索改进
 
+确定性查询使用规则快路径，模糊问题仍可交由模型分类。设置 `COMMERCE_SYNTHESIS_ENABLED=true` 后，
+模型可润色非快路径的查询或知识答复。润色默认关闭，订单号、售后单号、SKU、金额和运单号在模型请求中以占位符代替。
+生成结果校验通过后才发送给浏览器。生成失败或校验失败时，整个答复使用原文，SSE 的 delta 与最终 done 内容一致。
+SSE 并发上限由
+`CHAT_STREAM_MAX_CONCURRENT` 设置（默认 16，范围 1–128）。
+会话列表、重命名、删除和历史分页 API 按登录用户隔离。历史默认保留 200 条消息，可用
+`CHAT_MAX_MESSAGES_PER_SESSION` 调整（范围 20–2000），每页默认返回 20 条。
+
 `plan()` 现在只编排实体提取、意图选择和槽位合并。配置模型时，首轮和后续完整问题使用 few-shot 分类，规则负责兜底和结构化编号提取。低置信度及多需求会先澄清，填槽阶段继续保留已核验上下文。模型可以准备业务申请，执行仍需用户确认、业务权限检查和幂等校验。可用 `COMMERCE_INTENT_MODEL` 单独选择分类模型；桌面环境已验证 `qwen3.8-flash`，原有主模型仍用于原来的调用。
 
 短追问通过上一轮已发布知识的标题补足查询。改写前核验商家、渠道、SKU、生效日和当前知识版本，换话题时停止继承；实时订单和库存查询走业务接口。这里采用受约束的上下文补全，不是任意自由生成的 Query 改写。
@@ -110,6 +125,11 @@ docker compose exec backend python -c "import auth, getpass; auth.create_admin_u
 现有数据库持久任务队列继续承担退款与售后任务。新接口显示各状态数量、最大尝试次数和到期延误；worker 也有耗时追踪。外部 broker 尚未引入，是否增加应根据线上任务到期延误、数据库锁等待和多消费者需求决定。
 
 ## 长文档导入与版本回退
+
+运营可通过 `/ops/knowledge` 接口预览 Markdown/TXT、合并发布和激活历史版本。预览不会生成索引。
+在线发布默认按文档和业务范围合并，发布成功后新请求立即使用新版本，处理中的查询继续使用原快照。
+可用 `COMMERCE_KNOWLEDGE_INDEX_DIR` 指定可写发布目录。未设置时使用配置清单所在目录，
+也未配置清单时使用 `data-vector/index`。混合模式发布需要已准备好的本地 BGE 模型缓存和可用的 Chroma。
 
 目前支持 UTF-8 Markdown、TXT，按小标题和句段切块，默认 600 字、重叠 80 字，输出标准 JSONL。保留文档 ID、标题层级、源文件名、正文行号和内容版本。PDF 请先提取并核对文本；扫描件尚未接入 OCR。跨块条件仍需人工抽查，尤其是排除条款和表格。
 

@@ -5,7 +5,7 @@ import json
 import time
 from uuid import uuid4
 
-from .models import Actor, OrderChange, ShippingAddress
+from .models import Actor
 
 
 SCHEMA = """

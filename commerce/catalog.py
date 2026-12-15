@@ -36,9 +36,9 @@ class SearchScope:
 
     def chroma_filter(self):
         clauses = []
-        for field in SCOPE_FIELDS:
-            value = getattr(self, field)
-            clauses.append({field: {"$in": ["", value]}} if value else {field: ""})
+        for scope_field in SCOPE_FIELDS:
+            value = getattr(self, scope_field)
+            clauses.append({scope_field: {"$in": ["", value]}} if value else {scope_field: ""})
         return {"$and": [*clauses, {"start_day": {"$lte": self.day}}, {"end_day": {"$gte": self.day}}]}
 
 
@@ -47,7 +47,7 @@ class Article:
     id: str
     category: str
     title: str
-    keywords: list[str]
+    keywords: tuple[str, ...]
     answer: str
     source: str = "电商帮助中心"
     merchant: str = ""
@@ -85,15 +85,21 @@ def load(path):
     raw = path.read_text(encoding="utf-8-sig")
     records = ([json.loads(line) for line in raw.splitlines() if line.strip()]
                if path.suffix.lower() == ".jsonl" else json.loads(raw))
+    return parse_records(records)
+
+
+def parse_records(records):
     if not isinstance(records, list) or not records:
         raise ValueError("知识文件必须包含至少一条记录")
     articles = {}
     seen = set()
     for row_number, row in enumerate(records, 1):
         try:
+            if not isinstance(row["keywords"], (list, tuple)):
+                raise ValueError("关键词必须为数组")
             article = Article(
                 id=clean(row["id"], 100), category=clean(row["category"], 20), title=clean(row["title"], 160),
-                keywords=list(dict.fromkeys(clean(word, 80) for word in row["keywords"])),
+                keywords=tuple(dict.fromkeys(clean(word, 80) for word in row["keywords"])),
                 answer=clean(row["answer"], 2400), source=clean(row.get("source", "电商帮助中心"), 160),
                 **{key: clean(row[key], 100) for key in (*SCOPE_FIELDS, "effective_from", "effective_until",
                                                         "policy_version", "document_id", "source_location") if row.get(key) not in (None, "")},
@@ -101,7 +107,7 @@ def load(path):
             if article.start_day > article.end_day:
                 raise ValueError("生效日不得晚于截止日")
             if (not re.fullmatch(r"[A-Za-z0-9_-]+", article.id) or article.category not in CATEGORIES
-                    or not isinstance(row["keywords"], list) or len(article.keywords) > 40):
+                    or len(article.keywords) > 40):
                 raise ValueError("文章编号、八类标签或关键词不符合要求")
         except (KeyError, TypeError, AttributeError, ValueError) as exc:
             raise ValueError(f"知识记录 {row_number} 无法通过校验") from exc

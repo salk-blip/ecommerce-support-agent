@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+import json
 from uuid import uuid4
 
 import pytest
@@ -63,6 +64,259 @@ def ask(api, user, question, session):
 
 def confirm(api, user, preview, accepted=True):
     return good(api.post(f"/chat/confirmations/{preview['id']}", headers=user, json={"confirmed": accepted}))
+
+
+def test_case_attachment_ownership_limits_and_vision(client, headers, order, tmp_path, monkeypatch):
+    from sqlalchemy import select
+    from types import SimpleNamespace
+    from database import SessionLocal, SupportAttachment
+    from llm.base import Choice, Completion, Message
+
+    api, _ = client
+    alice, bob, ops = (headers[name] for name in ("alice", "bob", "ops"))
+    monkeypatch.setenv("SUPPORT_UPLOAD_DIR", str(tmp_path))
+    monkeypatch.setenv("SUPPORT_UPLOAD_MAX_BYTES", "100")
+    route = "/support/attachments"
+    png = b"\x89PNG\r\n\x1a\nfixture"
+
+    def upload(token, name="photo.png", content=png):
+        return api.post(route, headers=token, files={"file": (name, content, "application/octet-stream")})
+
+    assert upload(alice, "photo.jpg").status_code == 422
+    assert upload(alice, content=b"invalid").status_code == 422
+    assert upload(alice, content=png + b"x" * 100).status_code == 413
+    first = good(upload(alice, "../../photo.png"), 201)["id"]
+    second = good(upload(alice, "photo.jpg", b"\xff\xd8\xfffixture"), 201)["id"]
+    third = good(upload(alice, "photo.webp", b"RIFF\x08\x00\x00\x00WEBPfixture"), 201)["id"]
+    fourth = good(upload(alice), 201)["id"]
+    other = good(upload(bob), 201)["id"]
+    assert api.get(f"{route}/{first}").status_code == 401
+    assert api.get(f"{route}/{first}", headers=bob).status_code == 404
+    for token in (alice, ops):
+        response = api.get(f"{route}/{first}", headers=token)
+        assert response.content == png and response.headers["content-type"] == "image/png"
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert response.headers["content-security-policy"] == "default-src 'none'"
+
+    record = order()
+    card = ask(api, alice, f"我要给 {record['id']} 申请仅退款，因为买错了", uuid4().hex)["confirmation"]
+    confirm_path = f"/chat/confirmations/{card['id']}"
+    assert api.post(confirm_path, headers=alice, json={"confirmed": True, "attachment_ids": [other]}).status_code == 404
+    initial = good(api.post(confirm_path, headers=alice, json={"confirmed": True, "attachment_ids": [first]}))["result"]
+    case_id = initial["id"]
+    assert initial["attachment_ids"] == [first]
+    assert confirm(api, alice, card)["result"]["attachment_ids"] == [first]
+    case_path = f"/support/cases/{case_id}/attachments"
+    assert api.post(case_path, headers=bob, json={"attachment_ids": [other]}).status_code == 404
+    added = good(api.post(case_path, headers=alice, json={"attachment_ids": [second, third]}))
+    assert set(added["attachment_ids"]) == {first, second, third}
+    assert good(api.post(case_path, headers=alice, json={"attachment_ids": [second]}))["attachment_ids"] == added["attachment_ids"]
+    assert api.post(case_path, headers=alice, json={"attachment_ids": [fourth]}).status_code == 409
+    with SessionLocal() as db:
+        assert len(db.scalars(select(SupportAttachment).where(SupportAttachment.case_id == case_id)).all()) == 3
+        assert db.get(SupportAttachment, first).storage_path.endswith(f"/{first}.png")
+    review = f"/ops/cases/{case_id}/vision-review"
+    assert api.post(review, headers=alice).status_code == 403
+    monkeypatch.setenv("COMMERCE_VISION_REVIEW_ENABLED", "false")
+    assert api.post(review, headers=ops).status_code == 501
+    monkeypatch.setenv("COMMERCE_VISION_REVIEW_ENABLED", "true")
+    monkeypatch.setenv("COMMERCE_VISION_MODEL", "isolated-vision-fixture")
+    calls = []
+    def vision(**kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            raise RuntimeError("upstream unavailable")
+        return Completion((Choice(Message('{"summary":"需人工核实","confidence":"low"}')),))
+    monkeypatch.setattr(api.app.state.knowledge, "provider", SimpleNamespace(complete=vision))
+    assert api.post(review, headers=ops).status_code == 503
+    advice = good(api.post(review, headers=ops))
+    assert advice["advisory_only"] is True and good(api.post(review, headers=ops)) == advice
+    assert len(calls) == 2 and len(calls[1]["messages"][1]["content"]) == 4
+    assert next(item for item in good(api.get("/support/cases", headers=alice)) if item["id"] == case_id)["status"] == initial["status"]
+
+
+def test_session_pagination_ownership_and_delete(client, headers):
+    api, _ = client
+    alice, bob = headers["alice"], headers["bob"]
+    session = uuid4().hex
+    for _ in range(11):
+        ask(api, alice, "订单号在哪里？", session)
+    preview = ask(api, alice, "转人工", session)["confirmation"]
+    route = f"/chat/sessions/{session}"
+    history = f"/chat/history/{session}"
+    assert good(api.get("/chat/sessions?limit=1", headers=alice))["items"][0]["session_id"] == session
+    assert good(api.get(history, headers=bob))["messages"] == []
+    assert api.patch(route, headers=bob, json={"title": "无权修改"}).status_code == 404
+    assert api.delete(route, headers=bob).status_code == 404
+    assert good(api.patch(route, headers=alice, json={"title": " 我的客服 "}))["title"] == "我的客服"
+    newest = good(api.get(history, headers=alice))
+    older = good(api.get(history, headers=alice, params={"before_id": newest["next_before_id"]}))
+    ids = [message["id"] for message in older["messages"] + newest["messages"]]
+    assert len(newest["messages"]) == 20 and newest["has_more"]
+    assert len(ids) == 24 and ids == sorted(set(ids)) and not older["has_more"]
+    assert api.delete(route, headers=alice).status_code == 204
+    assert good(api.get(history, headers=alice))["messages"] == []
+    assert good(api.get(f"/chat/confirmations/{preview['id']}", headers=alice))["status"] == "cancelled"
+
+
+def test_legacy_session_can_be_listed_and_renamed(client, headers):
+    from database import ChatMessage, SessionLocal
+
+    api, _ = client
+    session = uuid4().hex
+    with SessionLocal() as db:
+        db.add(ChatMessage(username="alice", session_id=session, role="user", content="旧会话首条消息"))
+        db.commit()
+    assert good(api.get("/chat/sessions?limit=1", headers=headers["alice"]))["items"][0]["title"] == "旧会话首条消息"
+    assert good(api.patch(f"/chat/sessions/{session}", headers=headers["alice"],
+                         json={"title": "新标题"}))["title"] == "新标题"
+
+
+def test_feedback_permissions_trace_and_review(client, headers):
+    api, _ = client
+    alice, bob, ops = (headers[name] for name in ("alice", "bob", "ops"))
+    session = uuid4().hex
+    question = "订单号在哪里？"
+    chat = api.post("/chat", headers=alice, json={"session_id": session, "question": question})
+    answer = good(chat)
+    history = f"/chat/history/{session}"
+    asked, replied = good(api.get(history, headers=alice))["messages"]
+    route = f"/chat/messages/{replied['id']}/feedback"
+    payload = {"rating": "down", "reason_tag": "答非所问", "comment": "希望提供步骤"}
+    assert replied["feedback"] is None
+    assert api.put(f"/chat/messages/{asked['id']}/feedback", headers=alice, json=payload).status_code == 404
+    assert api.put(route, headers=bob, json=payload).status_code == 404
+    assert api.delete(route, headers=bob).status_code == 404
+    assert api.put(route, headers=alice, json=payload | {"reason_tag": "无效原因"}).status_code == 422
+    assert api.put(route, headers=alice, json=payload | {"comment": "长" * 301}).status_code == 422
+    first = good(api.put(route, headers=alice, json=payload))
+    assert good(api.put(route, headers=alice, json=payload)) == first
+    assert good(api.get(history, headers=alice, params={"limit": 1}))["messages"][0]["feedback"] == payload
+    assert api.get("/ops/feedback", headers=alice).status_code == 403
+    assert api.get("/ops/feedback/export", headers=alice).status_code == 403
+    listing = good(api.get("/ops/feedback", headers=ops, params={"reason_tag": "答非所问"}))
+    item = next(row for row in listing["items"] if row["message_id"] == replied["id"])
+    assert item["session_id"] == session and item["question"] == question and item["answer"] == answer["answer"]
+    assert item["references"] == replied["references"] and item["intent"] == "knowledge"
+    trace = item["trace_id"]
+    assert trace == chat.headers["X-Request-ID"]
+    assert "chat" in good(api.get(f"/ops/observability/traces/{trace}", headers=ops))["recent_stages"]
+    review = f"/ops/feedback/{item['id']}"
+    assert api.patch(review, headers=bob, json={"review_status": "resolved"}).status_code == 403
+    resolved = good(api.patch(review, headers=ops, json={"review_status": "resolved", "reviewer_note": "补充步骤"}))
+    assert resolved["review_status"] == "resolved" and resolved["reviewer_note"] == "补充步骤"
+    assert good(api.put(route, headers=alice, json=payload)) == (first | {"updated_at": resolved["updated_at"]})
+    assert any(row["id"] == item["id"] for row in good(api.get(
+        "/ops/feedback?review_status=resolved", headers=ops))["items"])
+    assert not any(row["id"] == item["id"] for row in good(api.get(
+        "/ops/feedback?review_status=open", headers=ops))["items"])
+    assert good(api.put(route, headers=alice, json=payload | {"rating": "up"}))["comment"] is None
+    revised = next(row for row in good(api.get("/ops/feedback?rating=up", headers=ops))["items"]
+                   if row["id"] == item["id"])
+    assert revised["review_status"] == "open" and revised["reviewer_note"] is None and revised["reason_tag"] is None
+    assert api.delete(route, headers=alice).status_code == 204
+    assert api.delete(route, headers=alice).status_code == 204
+    assert good(api.get(history, headers=alice))["messages"][-1]["feedback"] is None
+    good(api.put(route, headers=alice, json=payload))
+    assert api.patch(review, headers=ops, json={"review_status": "ignored"}).status_code == 404
+    assert good(api.get(history, headers=alice))["messages"][-1]["feedback"] == payload
+
+
+def test_feedback_export_scrubs_identifiers_and_delete_cleans_children(client, headers):
+    from database import ChatMessageFeedback, ChatMessageMeta, SessionLocal
+    from sqlalchemy import select
+
+    api, _ = client
+    alice, ops = headers["alice"], headers["ops"]
+    session = uuid4().hex
+    question = "专测导出：用户 ALICE 想查OD-TESTABCD的物流，电话 +86 138 0013 8000。"
+    data = {"question": question, "session_id": session}
+    with api.stream("POST", "/chat/stream", headers=alice, json=data) as stream:
+        assert stream.status_code == 200
+        assert "event: done" in stream.read().decode("utf-8")
+        trace_id = stream.headers["X-Request-ID"]
+    replied = good(api.get(f"/chat/history/{session}", headers=alice))["messages"][-1]
+    message_id = replied["id"]
+    route = f"/chat/messages/{message_id}/feedback"
+    payload = {"rating": "down", "reason_tag": "查单不准", "comment": "只给运营看的说明"}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        receipts = list(pool.map(lambda _: good(api.put(route, headers=alice, json=payload)), range(4)))
+    assert all(receipt == receipts[0] for receipt in receipts)
+    reply = api.get("/ops/feedback/export", headers=ops)
+    assert reply.headers["Cache-Control"] == "no-store" and "attachment" in reply.headers["Content-Disposition"]
+    candidate = next(row for row in good(reply) if "专测导出" in row["question"])
+    assert set(candidate) == {"question", "observed_intent", "reason_tag"}
+    assert candidate["reason_tag"] == "查单不准" and candidate["question"].count("[已隐藏]") == 3
+    assert all(value not in candidate["question"] for value in ("ALICE", "OD-TESTABCD", "138", "0013", "8000"))
+    with SessionLocal() as db:
+        metadata = db.get(ChatMessageMeta, message_id)
+        assert metadata.trace_id == trace_id and metadata.response_type
+        assert len(db.scalars(select(ChatMessageFeedback).where(ChatMessageFeedback.message_id == message_id)).all()) == 1
+    assert api.delete(f"/chat/sessions/{session}", headers=alice).status_code == 204
+    with SessionLocal() as db:
+        assert db.get(ChatMessageMeta, message_id) is None
+        assert db.scalar(select(ChatMessageFeedback).where(ChatMessageFeedback.message_id == message_id)) is None
+    assert not any("专测导出" in row["question"] for row in good(api.get("/ops/feedback/export", headers=ops)))
+
+
+def test_feedback_legacy_message_and_history_retention(client, headers, monkeypatch):
+    from database import ChatMessage, ChatMessageFeedback, ChatMessageMeta, SessionLocal
+    from sqlalchemy import select
+
+    api, _ = client
+    alice = headers["alice"]
+    session = uuid4().hex
+    monkeypatch.setenv("CHAT_MAX_MESSAGES_PER_SESSION", "20")
+    with SessionLocal() as db:
+        db.add(ChatMessage(username="alice", session_id=session, role="user", content="旧问题"))
+        old = ChatMessage(username="alice", session_id=session, role="assistant", content="旧答复")
+        db.add(old)
+        db.flush()
+        legacy_id = old.id
+        db.commit()
+    good(api.put(f"/chat/messages/{legacy_id}/feedback", headers=alice, json={"rating": "down"}))
+    item = next(row for row in good(api.get("/ops/feedback", headers=headers["ops"]))["items"]
+                if row["message_id"] == legacy_id)
+    assert item["question"] == "旧问题" and item["trace_id"] is None and item["intent"] is None
+    ask(api, alice, "订单号在哪里？", session)
+    newer = good(api.get(f"/chat/history/{session}", headers=alice))["messages"][-1]["id"]
+    good(api.put(f"/chat/messages/{newer}/feedback", headers=alice, json={"rating": "down"}))
+    for _ in range(10):
+        ask(api, alice, "订单号在哪里？", session)
+    with SessionLocal() as db:
+        assert db.get(ChatMessageMeta, newer) is None
+        assert db.scalars(select(ChatMessageFeedback).where(ChatMessageFeedback.message_id.in_((legacy_id, newer)))).all() == []
+
+
+def test_stream_synthesis_failure_publishes_and_saves_only_original_answer(client, headers, order, monkeypatch):
+    api, _ = client
+    user = headers["alice"]
+    record = order(status="in_transit")
+    question = f"查订单 {record['id']} 的快递位置"
+    session = uuid4().hex
+    prior = ask(api, user, question, uuid4().hex)["answer"]
+    calls = []
+
+    class Provider:
+        def complete(self, **kwargs):
+            raise ValueError("No intent override")
+
+        def stream_text(self, *, on_delta, messages, **kwargs):
+            calls.append(messages)
+            on_delta("随后出现异常的临时文本")
+            raise TimeoutError()
+
+    monkeypatch.setenv("COMMERCE_SYNTHESIS_ENABLED", "true")
+    monkeypatch.setattr(api.app.state.knowledge, "provider", Provider())
+    with api.stream("POST", "/chat/stream", headers=user,
+                    json={"question": question, "session_id": session}) as response:
+        assert response.status_code == 200
+        chunks = list(response.iter_lines())
+
+    payloads = [json.loads(line.removeprefix("data: ")) for line in chunks if line.startswith("data: ")]
+    assert len(calls) == 1 and "测试物流" not in str(calls)
+    assert "".join(part["text"] for part in payloads[:-1]) == payloads[-1]["answer"] == prior
+    assert good(api.get(f"/chat/history/{session}", headers=user))["messages"][-1]["content"] == prior
 
 
 def test_live_inventory_and_tracking_never_return_faq(client, headers, order):
@@ -329,3 +583,17 @@ def test_rejection_requires_reason_and_allows_new_application(client, headers, o
     assert "请补充订单情况" in ask(api, user, initial["id"], session)["answer"]
     new = confirm(api, user, ask(api, user, question, session)["confirmation"])["result"]
     assert new["status"] == "submitted" and new["id"] != initial["id"]
+
+
+def test_buyer_login_api(client, headers):
+    api, _ = client
+
+    response = api.post("/auth/login", data={
+        "username": "alice",
+        "password": PASSWORD,
+    })
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["access_token"]
+    assert data["user"]["username"] == "alice"

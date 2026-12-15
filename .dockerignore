@@ -1,5 +1,6 @@
 **
 !requirements.txt
+!requirements-vector.txt
 !Dockerfile.backend
 !Dockerfile.frontend
 !nginx.conf

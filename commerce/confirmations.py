@@ -13,8 +13,9 @@ import ticket
 from concurrency import session_lock
 from database import Base, SessionLocal
 from errors import ServiceError
+from . import attachments
 from .client import CommerceUnavailable
-from .models import Actor, CaseDraft, OrderChange
+from .models import Actor, Case, CaseDraft, OrderChange
 
 
 class ConfirmationRow(Base):
@@ -85,32 +86,43 @@ def latest(db, owner, session_id):
     return [status for row in records if (status := public(row)).status != "expired"]
 
 
-def _assign(db, owner, confirmation_id, *, current, status, result=None, unexpired=False):
+def _assign(db, owner, confirmation_id, *, current, status, result=None, unexpired=False, payload=None):
     statement = update(ConfirmationRow).where(
         ConfirmationRow.id == confirmation_id, ConfirmationRow.owner == owner, ConfirmationRow.status == current,
     )
     if unexpired:
         statement = statement.where(ConfirmationRow.expires_at > time.time())
-    changed = db.execute(statement.values(
-        status=status, result=json.dumps(result, ensure_ascii=False) if result is not None else None,
-    )).rowcount
+    values = dict(status=status, result=json.dumps(result, ensure_ascii=False) if result is not None else None)
+    if payload is not None:
+        values["payload"] = json.dumps(payload, ensure_ascii=False)
+    changed = db.execute(statement.values(**values)).rowcount
     db.commit()
     return changed == 1
 
 
-def decide(client, actor: Actor, confirmation_id: str, accepted: bool):
+def decide(client, actor: Actor, confirmation_id: str, accepted: bool, attachment_ids=()):
     with SessionLocal() as db:
         session_id = _get(db, actor.username, confirmation_id).session_id
-    with session_lock((actor.username, session_id)):
-        return _decide(client, actor, confirmation_id, accepted)
+    with session_lock((actor.username, session_id)), session_lock(("attachments", actor.username, None)):
+        return _decide(client, actor, confirmation_id, accepted, attachment_ids)
 
 
-def _decide(client, actor, confirmation_id, accepted):
+def _decide(client, actor, confirmation_id, accepted, attachment_ids):
     with SessionLocal() as db:
         owner = actor.username
         row = _get(db, owner, confirmation_id)
+        payload = None
+        if attachment_ids:
+            if not accepted or row.kind != "after_sales":
+                raise ServiceError("INVALID_ATTACHMENT_SELECTION", "仅售后提交可以携带凭证。", 422)
+            current = json.loads(row.payload)
+            if public(row).status == "pending":
+                attachments.owned(db, owner, attachment_ids)
+                payload = current | {"attachment_ids": sorted(set(attachment_ids))}
+            elif sorted(set(attachment_ids)) != current.get("attachment_ids", []):
+                raise ServiceError("ATTACHMENT_SELECTION_CHANGED", "此请求的凭证已锁定。", 409)
         transition = "processing" if accepted else "cancelled"
-        is_new = _assign(db, owner, confirmation_id, current="pending", status=transition, unexpired=True)
+        is_new = _assign(db, owner, confirmation_id, current="pending", status=transition, unexpired=True, payload=payload)
         row = _get(db, owner, confirmation_id)
         status = public(row)
         if status.status != "processing":
@@ -128,6 +140,7 @@ def _decide(client, actor, confirmation_id, accepted):
             result = _recover_order(client, actor, confirmation_id, data, is_new)
         else:
             result = _recover_case(client, actor, confirmation_id, data, is_new)
+            attachments.mark_linked(Case.model_validate(result))
     except CommerceUnavailable:
         return status
     except ServiceError as error:

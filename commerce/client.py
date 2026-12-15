@@ -108,6 +108,9 @@ class CommerceClient:
     def submit(self, actor, draft: CaseDraft, operation_id):
         return self.request(actor, "POST", "/cases", Case, payload=draft, operation_id=operation_id)
 
+    def attach_case(self, actor, case_id, draft):
+        return self.request(actor, "POST", f"/cases/{case_id}/attachments", Case, payload=draft)
+
     def update_case(self, actor, case_id, draft: CaseUpdate):
         return self.request(actor, "POST", f"/cases/{case_id}/events", Case, payload=draft)
 

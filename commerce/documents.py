@@ -3,16 +3,23 @@
 import hashlib
 import re
 from dataclasses import asdict
+from pathlib import Path
 from .catalog import Article, CATEGORIES
 
 
 def chunk_document(path, *, category, merchant="", channel="", policy_version="",
                    max_chars=600, overlap=80):
+    return chunk_text(path.name, path.read_text(encoding="utf-8-sig"), category=category, merchant=merchant,
+                      channel=channel, policy_version=policy_version, max_chars=max_chars, overlap=overlap)
+
+
+def chunk_text(filename, text, *, category, merchant="", channel="", policy_version="",
+               max_chars=600, overlap=80):
+    path = Path(filename)
     if category not in CATEGORIES or not 120 <= max_chars <= 2000 or not 0 <= overlap < max_chars // 2:
         raise ValueError("分类、切块长度或重叠长度无效")
     if path.suffix.lower() not in {".md", ".txt"}:
         raise ValueError("目前支持 UTF-8 Markdown 和 TXT；PDF 请先提取并核对文本")
-    text = path.read_text(encoding="utf-8-sig")
     if not text.strip():
         raise ValueError("文档不能为空")
     document = hashlib.sha256(path.name.encode()).hexdigest()[:16]

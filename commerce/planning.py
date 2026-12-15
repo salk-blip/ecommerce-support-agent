@@ -7,7 +7,7 @@ from uuid import uuid4
 from typing import Callable
 from slot_extractor import ExtractedSlot
 from .retrieval_routing import business_read_intent
-from .entity_extraction import ORDER_NUMBER, CASE_NUMBER, extract_entities
+from .entity_extraction import CASE_NUMBER, ORDER_NUMBER, extract_entities
 
 
 RESET = re.compile(r"^(?:换个话题|换个问题|重新开始|先不管|另外|对了)[，,。！？!？:：\s]*")
@@ -23,6 +23,14 @@ PAYMENT_ISSUE = re.compile(r"(?:扣款|付款|支付).{0,18}(?:没有更新|未�
 HANDOFF = re.compile(r"转人工|人工客服|人工处理|找人工|请人工")
 CONFIRM_WORD = re.compile(r"^(?:好的|好|是|我同意|确认|提交|取消)[。！!\s]*$")
 AFTER_INTENTS = {"eligibility", "apply"}
+MULTIPLE = re.compile(r"顺便|另外|以及|同时|再(?:查|问)|[，,；;。！？!?].+")
+FAST_QUERIES = {
+    "knowledge": re.compile(r"(?:请问)?\s*(?:订单号(?:在哪里|在哪|怎么找|怎么看)|怎么(?:查物流|退款|退货|换货)|退货规则|换货规则|退款规则)"),
+    "tracking": re.compile(rf"(?:帮我)?(?:查(?:一下)?|查询|看(?:一下)?)\s*(?:物流\s*{ORDER_NUMBER.pattern}|{ORDER_NUMBER.pattern}\s*物流)", re.I),
+    "order": re.compile(rf"(?:帮我)?(?:查(?:一下)?|查询|看(?:一下)?)\s*(?:订单\s*)?{ORDER_NUMBER.pattern}(?:\s*(?:订单)?(?:状态|详情|信息))?", re.I),
+    "progress": re.compile(rf"(?:(?:帮我)?查(?:询|一下)?\s*)?(?:售后(?:进度|状态)?\s*)?{CASE_NUMBER.pattern}(?:\s*(?:售后)?(?:进度|状态))?", re.I),
+    "catalog": re.compile(r"(?:全部库存|商品目录|有哪些规格|(?:查询?|看)?\s*SKU\s*[：:= ]*[A-Z0-9][-A-Z0-9]{1,31}\s*(?:库存|有货吗))", re.I),
+}
 
 
 @dataclass
@@ -38,6 +46,7 @@ class Turn:
     source_id: int | None = None
     patch_keys: set[str] = field(default_factory=set)
     unrouted: bool = False
+    high_confidence: bool = False
 
     def value(self, name):
         slot = self.slots.get(name)
@@ -99,7 +108,6 @@ def prepare_context(question, state):
     public_topic = not personal and (not is_apply)
     is_faq = public_topic and (FAQ.search(question) or PAYMENT_ISSUE.search(question) or (AFTER_SALES.search(question) and GUIDE.search(question)))
     asks_order_policy = bool(not cases and (orders or (personal and current_order and (not changed))) and re.search('政策|规则|条款|(?:怎么|如何)(?:申请|办理)', question))
-    unrouted = False
     live_read = business_read_intent(question)
     return PlanningContext(
         asks_change_how=asks_change_how,
@@ -291,9 +299,15 @@ def assemble_turn(c, intent):
 def plan(question, state, hint=None):
     context = prepare_context(question, state)
     intent = select_intent(context, hint)
-    return assemble_turn(context, intent)
+    turn, conflict = assemble_turn(context, intent)
+    pattern = FAST_QUERIES.get(intent)
+    turn.high_confidence = bool(pattern and not turn.unrouted and not conflict
+                                and pattern.fullmatch(question.rstrip("？?。！! ")))
+    if MULTIPLE.search(question):
+        turn.high_confidence = False
+    return turn, conflict
 
 
 def needs_classification(turn, conflict=None, saved=None):
-    return (not conflict and not (saved and saved.pending_slot)
+    return (not conflict and not turn.high_confidence and not (saved and saved.pending_slot)
             and turn.intent not in {"confirmation_help", "cancel_request", "handoff"})

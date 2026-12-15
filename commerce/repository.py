@@ -105,6 +105,11 @@ class Repository:
         with self.connection() as conn:
             conn.executescript(MYSQL_SCHEMA if self.mysql else SCHEMA + automation.SCHEMA)
             order_business.initialize(conn)
+            conn.execute("""CREATE TABLE IF NOT EXISTS case_attachments (
+                case_id VARCHAR(32) NOT NULL,
+                attachment_id VARCHAR(32) NOT NULL UNIQUE,
+                PRIMARY KEY (case_id, attachment_id), FOREIGN KEY (case_id) REFERENCES cases(id)
+            )""")
 
     def ready(self):
         with self.connection() as conn:
@@ -291,6 +296,8 @@ class Repository:
             raise BusinessError(404, "CASE_NOT_FOUND", "没有找到可查询的售后单，请核对编号和登录账号。")
         data = {key: row[key] for key in row.keys() if key not in {"active_sku", "refunded_reference"}}
         data.update(automation.Automation.details(conn, case_id))
+        data["attachment_ids"] = [item["attachment_id"] for item in conn.execute(
+            "SELECT attachment_id FROM case_attachments WHERE case_id=? ORDER BY attachment_id", (case_id,))]
         data["timeline"] = [dict(event) for event in conn.execute(
             """SELECT action,new_status AS stage,created_at FROM business_audit
                WHERE subject=? ORDER BY id""", (case_id,),
@@ -325,7 +332,10 @@ class Repository:
             return self._case(conn, row["case_id"], actor)
 
     def create_case(self, draft, operation_id, actor):
-        payload = json.dumps(draft.model_dump(exclude_none=True), ensure_ascii=False, sort_keys=True)
+        fields = draft.model_dump(exclude_none=True)
+        if not draft.attachment_ids:
+            fields.pop("attachment_ids")
+        payload = json.dumps(fields, ensure_ascii=False, sort_keys=True)
         with self.connection(write=True) as conn:
             old = conn.execute("SELECT * FROM operations WHERE id=?", (operation_id,)).fetchone()
             if old:
@@ -345,9 +355,30 @@ class Repository:
                  eligibility.amount_cents, timestamp, timestamp),
             )
             conn.execute("INSERT INTO operations VALUES(?,?,?,?)", (operation_id, actor.username, payload, case_id))
+            self._attach(conn, case_id, draft.attachment_ids, ())
             self._audit(conn, case_id, actor, "submit", None, "submitted", timestamp)
             conn.execute("UPDATE order_details SET version=version+1 WHERE order_id=?", (draft.order_id,))
             self.automation.prepare(conn, case_id, order, draft, eligibility.amount_cents, self._audit, timestamp)
+            return self._case(conn, case_id, actor)
+
+    @staticmethod
+    def _attach(conn, case_id, requested, current):
+        additions = sorted(set(requested) - set(current))
+        if len(current) + len(additions) > 3:
+            raise BusinessError(409, "ATTACHMENT_LIMIT", "每笔售后最多关联 3 张图片。")
+        for identifier in additions:
+            if conn.execute("SELECT case_id FROM case_attachments WHERE attachment_id=?", (identifier,)).fetchone():
+                raise BusinessError(409, "ATTACHMENT_ALREADY_LINKED", "该图片已关联其他售后单。")
+            conn.execute("INSERT INTO case_attachments (case_id,attachment_id) VALUES(?,?)", (case_id, identifier))
+
+    def attach_case(self, case_id, actor, ids):
+        with self.connection(write=True) as conn:
+            case = self._case(conn, case_id, Actor(username=actor.username, role="user"))
+            if set(ids).difference(case.attachment_ids) and case.status not in {
+                "submitted", "approved", "waiting_return", "processing",
+            }:
+                raise BusinessError(409, "CASE_CLOSED", "已结束的售后单不能补交凭证。")
+            self._attach(conn, case_id, ids, case.attachment_ids)
             return self._case(conn, case_id, actor)
 
     def update_case(self, case_id, draft, actor):

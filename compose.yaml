@@ -1,4 +1,18 @@
 services:
+  chroma:
+    image: chromadb/chroma:1.5.3
+    profiles: ["vector"]
+    environment:
+      CHROMA_PERSIST_PATH: /data
+    ports:
+      - "127.0.0.1:${CHROMA_HOST_PORT:-18184}:8000"
+    volumes:
+      - chroma_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v2/heartbeat"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
   mysql:
     image: mysql:8.4
     command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_bin"]
@@ -39,6 +53,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.backend
+      args:
+        INSTALL_VECTOR: ${INSTALL_VECTOR:-0}
     environment:
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set a random JWT_SECRET_KEY}
       COMMERCE_SERVICE_KEY: ${COMMERCE_SERVICE_KEY:?Set a random COMMERCE_SERVICE_KEY}
@@ -51,6 +67,24 @@ services:
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       LLM_MODEL: ${LLM_MODEL:-}
+      COMMERCE_INTENT_MODEL: ${COMMERCE_INTENT_MODEL:-}
+      COMMERCE_SYNTHESIS_ENABLED: ${COMMERCE_SYNTHESIS_ENABLED:-false}
+      COMMERCE_CACHE_SIZE: ${COMMERCE_CACHE_SIZE:-0}
+      COMMERCE_CACHE_TTL: ${COMMERCE_CACHE_TTL:-60}
+      COMMERCE_CHROMA_URL: ${COMMERCE_CHROMA_URL:-}
+      COMMERCE_KNOWLEDGE_MANIFEST: ${COMMERCE_KNOWLEDGE_MANIFEST:-}
+      COMMERCE_KNOWLEDGE_INDEX_DIR: ${COMMERCE_KNOWLEDGE_INDEX_DIR:-}
+      COMMERCE_EMBED_CACHE: ${COMMERCE_EMBED_CACHE:-/app/data-vector/models}
+      CHAT_MAX_MESSAGES_PER_SESSION: ${CHAT_MAX_MESSAGES_PER_SESSION:-200}
+      CHAT_STREAM_MAX_CONCURRENT: ${CHAT_STREAM_MAX_CONCURRENT:-16}
+      SUPPORT_UPLOAD_DIR: /app/data/uploads
+      SUPPORT_UPLOAD_MAX_BYTES: ${SUPPORT_UPLOAD_MAX_BYTES:-5242880}
+      COMMERCE_VISION_REVIEW_ENABLED: ${COMMERCE_VISION_REVIEW_ENABLED:-false}
+      COMMERCE_VISION_MODEL: ${COMMERCE_VISION_MODEL:-}
+    volumes:
+      - ./data-vector/models:/app/data-vector/models:ro
+      - ./data-vector/index:/app/data-vector/index
+      - support_uploads:/app/data/uploads
     depends_on:
       commerce:
         condition: service_healthy
@@ -72,3 +106,5 @@ services:
       - "127.0.0.1:18180:80"
 volumes:
   mysql_data:
+  chroma_data:
+  support_uploads:

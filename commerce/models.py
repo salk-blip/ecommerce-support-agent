@@ -64,7 +64,11 @@ class TrackingDraft(Payload):
     note: Note = ""
 
 
-class CaseDraft(Payload):
+class AttachmentSelection(Payload):
+    attachment_ids: list[OperationID] = Field(default_factory=list, max_length=3)
+
+
+class CaseDraft(AttachmentSelection):
     order_id: OrderID
     sku: Code
     kind: CaseKind
@@ -185,7 +189,7 @@ class CaseMilestone(Payload):
     created_at: str
 
 
-class Case(Payload):
+class Case(AttachmentSelection):
     id: CaseID
     order_id: OrderID
     owner: Username

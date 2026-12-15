@@ -7,6 +7,7 @@ from urllib.request import url2pathname
 
 BASE_DIR = Path(__file__).resolve().parent
 REAL_DB_PATH = BASE_DIR / "tickets.db"
+LEGACY_DB_ROOT = Path(r"D:\enterprise-support-agent")
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,22 @@ def is_real_database(path):
     candidate = Path(path).expanduser().resolve()
     real = REAL_DB_PATH.resolve()
     return candidate == real or (candidate.exists() and real.exists() and candidate.samefile(real))
+
+
+def is_external_database(candidate):
+    configured = os.getenv("APP_FORBIDDEN_DB_ROOT", "").strip()
+    roots = [LEGACY_DB_ROOT]
+    if configured:
+        roots.append(Path(configured).expanduser())
+    for root in roots:
+        if root.is_absolute():
+            protected = root.resolve()
+            original = protected / "tickets.db"
+            if candidate.is_relative_to(protected) or (
+                candidate.exists() and original.exists() and candidate.samefile(original)
+            ):
+                return True
+    return False
 
 
 def get_database_settings():
@@ -51,6 +68,8 @@ def get_database_settings():
     path = path.resolve()
     if path.is_dir():
         raise RuntimeError("APP_DB_PATH 不能是目录。")
+    if is_external_database(path):
+        raise RuntimeError("电商版必须使用独立的客服数据库。")
     if isolated and is_real_database(path):
         raise RuntimeError("隔离模式禁止使用真实 tickets.db。")
     return DatabaseSettings(path=path, isolated=isolated)

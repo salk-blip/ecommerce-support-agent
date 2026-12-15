@@ -123,8 +123,9 @@ def classify_error(exc):
         original = getattr(exc, "orig", exc)
         code = getattr(original, "sqlite_errorcode", 0)
         mysql_args = getattr(original, "args", ())
-        if (code and code & 255 in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
-                or "locked" in str(original).lower() or mysql_args and mysql_args[0] in (1205, 1213)):
+        if ((code and (code & 255) in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED))
+                or "locked" in str(original).lower()
+                or (mysql_args and mysql_args[0] in (1205, 1213))):
             return ServiceError("DATABASE_BUSY", "数据库繁忙，请稍后重试。", 503)
         if "unable to open database" in str(original).lower():
             return ServiceError("DATABASE_UNAVAILABLE", "数据库暂时不可用，请稍后重试。", 503)
